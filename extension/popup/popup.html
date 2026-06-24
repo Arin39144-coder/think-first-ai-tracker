@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Think First AI Tracker</title>
+    <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+    <div class="popup-container">
+        <!-- En-tête -->
+        <div class="header">
+            <div class="logo">🧠</div>
+            <h1>Think First AI Tracker</h1>
+        </div>
+
+        <!-- État de connexion -->
+        <div id="auth-section">
+            <div id="user-info" style="display: none;">
+                <div class="user-avatar">👤</div>
+                <div id="user-name" class="user-name">Utilisateur</div>
+                <div id="user-level" class="user-level">Niveau: Débutant</div>
+                <button id="logout-btn" class="btn btn-outline">Se déconnecter</button>
+            </div>
+            <div id="login-section">
+                <button id="login-btn" class="btn btn-primary">Se connecter</button>
+                <button id="register-btn" class="btn btn-outline">S'inscrire</button>
+            </div>
+        </div>
+
+        <!-- Statistiques rapides -->
+        <div class="stats-section">
+            <div class="stat-item">
+                <div class="stat-value" id="today-sessions">0</div>
+                <div class="stat-label">Sessions aujourd'hui</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-value" id="today-time">0</div>
+                <div class="stat-label">Minutes</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-value" id="dependency-score">0</div>
+                <div class="stat-label">Score de dépendance</div>
+            </div>
+        </div>
+
+        <!-- Défi du jour -->
+        <div class="challenge-section" id="challenge-section">
+            <h3>🎯 Défi du jour</h3>
+            <div id="challenge-content">
+                <p class="challenge-title">Réflexion avant IA</p>
+                <p class="challenge-desc">Réfléchissez 5 minutes avant d'utiliser une IA</p>
+                <div class="challenge-points">+10 points</div>
+            </div>
+        </div>
+
+        <!-- Actions -->
+        <div class="actions-section">
+            <button id="dashboard-btn" class="btn btn-secondary">
+                📊 Voir le tableau de bord
+            </button>
+            <button id="settings-btn" class="btn btn-secondary">
+                ⚙️ Paramètres
+            </button>
+        </div>
+
+        <!-- Pied de page -->
+        <div class="footer">
+            <span>Version 1.0.0</span>
+            <span id="status-dot" class="status-dot status-ok"></span>
+        </div>
+    </div>
+    <script src="popup.js"></script>
+</body>
+</html>

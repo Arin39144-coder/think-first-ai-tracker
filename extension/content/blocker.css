@@ -1,0 +1,45 @@
+/* Styles pour le bloqueur Think First */
+#tf-blocker {
+    animation: tfFadeIn 0.3s ease;
+}
+
+@keyframes tfFadeIn {
+    from {
+        opacity: 0;
+    }
+    to {
+        opacity: 1;
+    }
+}
+
+#tf-blocker .tf-pulse {
+    animation: tfPulse 2s infinite;
+}
+
+@keyframes tfPulse {
+    0%, 100% {
+        transform: scale(1);
+    }
+    50% {
+        transform: scale(1.05);
+    }
+}
+
+#tf-blocker .tf-countdown {
+    font-variant-numeric: tabular-nums;
+    text-shadow: 0 0 20px rgba(76, 175, 80, 0.3);
+}
+
+/* Scrollbar dans le bloqueur */
+#tf-blocker ::-webkit-scrollbar {
+    width: 4px;
+}
+
+#tf-blocker ::-webkit-scrollbar-track {
+    background: #1a1a2e;
+}
+
+#tf-blocker ::-webkit-scrollbar-thumb {
+    background: #4CAF50;
+    border-radius: 2px;
+}

@@ -1,0 +1,249 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    width: 380px;
+    min-height: 500px;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background: #1a1a2e;
+    color: #fff;
+}
+
+.popup-container {
+    padding: 16px;
+}
+
+/* En-tête */
+.header {
+    text-align: center;
+    padding: 12px 0;
+    border-bottom: 1px solid #2d2d44;
+}
+
+.logo {
+    font-size: 32px;
+    margin-bottom: 4px;
+}
+
+.header h1 {
+    font-size: 18px;
+    font-weight: 600;
+    color: #fff;
+    margin: 0;
+}
+
+.header h1 span {
+    color: #4CAF50;
+}
+
+/* Section Authentification */
+#auth-section {
+    margin: 12px 0;
+    padding: 12px;
+    background: #16213e;
+    border-radius: 12px;
+}
+
+#user-info {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+.user-avatar {
+    font-size: 28px;
+    width: 40px;
+    height: 40px;
+    background: #2d2d44;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.user-name {
+    flex: 1;
+    font-weight: 500;
+    font-size: 14px;
+}
+
+.user-level {
+    font-size: 12px;
+    color: #888;
+    width: 100%;
+    margin-top: -8px;
+    margin-left: 52px;
+}
+
+#login-section {
+    display: flex;
+    gap: 8px;
+}
+
+/* Boutons */
+.btn {
+    padding: 8px 16px;
+    border: none;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.btn-primary {
+    background: #4CAF50;
+    color: white;
+    flex: 1;
+}
+
+.btn-primary:hover {
+    background: #45a049;
+    transform: scale(1.02);
+}
+
+.btn-outline {
+    background: transparent;
+    color: #4CAF50;
+    border: 1px solid #4CAF50;
+    flex: 1;
+}
+
+.btn-outline:hover {
+    background: #4CAF50;
+    color: white;
+}
+
+.btn-secondary {
+    background: #2d2d44;
+    color: #fff;
+    flex: 1;
+}
+
+.btn-secondary:hover {
+    background: #3d3d55;
+}
+
+/* Statistiques */
+.stats-section {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    margin: 12px 0;
+}
+
+.stat-item {
+    background: #16213e;
+    border-radius: 10px;
+    padding: 12px;
+    text-align: center;
+}
+
+.stat-value {
+    font-size: 24px;
+    font-weight: 700;
+    color: #4CAF50;
+}
+
+.stat-label {
+    font-size: 11px;
+    color: #888;
+    margin-top: 4px;
+}
+
+/* Défi */
+.challenge-section {
+    background: #16213e;
+    border-radius: 12px;
+    padding: 14px;
+    margin: 12px 0;
+}
+
+.challenge-section h3 {
+    font-size: 14px;
+    margin-bottom: 10px;
+    color: #ffd700;
+}
+
+.challenge-title {
+    font-size: 15px;
+    font-weight: 600;
+    color: #fff;
+}
+
+.challenge-desc {
+    font-size: 13px;
+    color: #aaa;
+    margin: 4px 0;
+}
+
+.challenge-points {
+    display: inline-block;
+    background: #4CAF50;
+    padding: 2px 10px;
+    border-radius: 12px;
+    font-size: 12px;
+    font-weight: 600;
+    margin-top: 6px;
+}
+
+/* Actions */
+.actions-section {
+    display: flex;
+    gap: 8px;
+    margin: 12px 0;
+}
+
+/* Pied de page */
+.footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-top: 12px;
+    border-top: 1px solid #2d2d44;
+    font-size: 11px;
+    color: #666;
+}
+
+.status-dot {
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+}
+
+.status-ok {
+    background: #4CAF50;
+}
+
+.status-error {
+    background: #f44336;
+}
+
+/* Scrollbar personnalisée */
+::-webkit-scrollbar {
+    width: 4px;
+}
+
+::-webkit-scrollbar-track {
+    background: #1a1a2e;
+}
+
+::-webkit-scrollbar-thumb {
+    background: #4CAF50;
+    border-radius: 2px;
+}
+
+/* Animations */
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(-10px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.popup-container {
+    animation: fadeIn 0.3s ease;
+}
