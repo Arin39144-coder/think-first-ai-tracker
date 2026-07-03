@@ -2,14 +2,12 @@
  * Tableau de bord principal
  */
 
-const API_URL = 'http://localhost:5000/api';
-
 // ============ INITIALISATION ============
 document.addEventListener('DOMContentLoaded', async function() {
     // Vérifier l'authentification
     const token = localStorage.getItem('token');
     if (!token) {
-        window.location.href = 'index.html';
+        window.location.href = '/dashboard/index.html';
         return;
     }
     
@@ -23,6 +21,9 @@ document.addEventListener('DOMContentLoaded', async function() {
     // Configurer les événements
     setupNavigation();
     setupProfileForm();
+    setupStatsPage();  // ← ajouté
+    setupPasswordForm();   // ← ajouté
+    setupDeleteAccount();  // ← ajouté
 });
 
 // ============ CHARGEMENT DES DONNÉES ============
@@ -149,6 +150,7 @@ function createWeeklyChart(data) {
     
     if (weeklyChart) {
         weeklyChart.destroy();
+        weeklyChart = null;
     }
     
     weeklyChart = new Chart(ctx, {
@@ -211,6 +213,7 @@ function createPlatformChart(data) {
     
     if (platformChart) {
         platformChart.destroy();
+        platformChart = null;
     }
     
     platformChart = new Chart(ctx, {
@@ -365,6 +368,261 @@ function displayProfile(user) {
     document.getElementById('profile-nom').value = user.nom || '';
     document.getElementById('profile-email-input').value = user.email || '';
 }
+// ============ PAGE STATISTIQUES ============
+
+let statsEvolutionChart = null;
+
+function setupStatsPage() {
+    const refreshBtn = document.getElementById('refresh-stats');
+    const periodSelect = document.getElementById('period-select');
+    
+    if (refreshBtn) {
+        refreshBtn.addEventListener('click', loadStatsPage);
+    }
+    if (periodSelect) {
+        periodSelect.addEventListener('change', loadStatsPage);
+    }
+}
+
+async function loadStatsPage() {
+    try {
+        const token = localStorage.getItem('token');
+        const period = document.getElementById('period-select')?.value || 'weekly';
+        
+        const endpoint = period === 'daily' ? 'daily' : period === 'monthly' ? 'monthly' : 'weekly';
+        
+        const response = await fetch(`${API_URL}/stats/${endpoint}`, {
+            headers: { 'Authorization': `Bearer ${token}` }
+        });
+        
+        if (response.ok) {
+            const data = await response.json();
+            updateStatsPage(data);
+            createStatsEvolutionChart(data);
+        }
+        
+        // Historique des sessions
+        const sessionsResponse = await fetch(`${API_URL}/sessions/utilisateur?limit=10`, {
+            headers: { 'Authorization': `Bearer ${token}` }
+        });
+        
+        if (sessionsResponse.ok) {
+            const sessionsData = await sessionsResponse.json();
+            displaySessionsTable(sessionsData.sessions || []);
+        }
+        
+    } catch (error) {
+        console.error('Erreur chargement page stats:', error);
+    }
+}
+
+function updateStatsPage(data) {
+    const totalSessions = data.total_sessions || data.nb_sessions || 0;
+    const totalTime = data.duree_totale || 0;
+    const avgTime = data.duree_moyenne || 0;
+    const platforms = data.plateformes ? Object.keys(data.plateformes).length : 0;
+    
+    document.getElementById('stats-total-sessions').textContent = totalSessions;
+    document.getElementById('stats-total-time').textContent = `${totalTime}min`;
+    document.getElementById('stats-avg-time').textContent = `${avgTime.toFixed(1)}min`;
+    document.getElementById('stats-platforms-count').textContent = platforms;
+}
+
+function createStatsEvolutionChart(data) {
+    const canvas = document.getElementById('stats-evolution-chart');
+    if (!canvas) return;
+    
+    const ctx = canvas.getContext('2d');
+    
+    const labels = data.evolution ? data.evolution.map(d => 
+        new Date(d.date).toLocaleDateString('fr-FR', { weekday: 'short', day: 'numeric' })
+    ) : ['Aujourd\'hui'];
+    
+    const values = data.evolution ? data.evolution.map(d => d.nb_sessions) : [data.nb_sessions || 0];
+    
+    if (statsEvolutionChart) {
+        statsEvolutionChart.destroy();
+        statsEvolutionChart = null;
+    }
+    
+    statsEvolutionChart = new Chart(ctx, {
+        type: 'bar',
+        data: {
+            labels: labels,
+            datasets: [{
+                label: 'Sessions',
+                data: values,
+                backgroundColor: 'rgba(76, 175, 80, 0.6)',
+                borderColor: '#4CAF50',
+                borderWidth: 1
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: { labels: { color: '#ffffff' } }
+            },
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    ticks: { color: '#888888' },
+                    grid: { color: 'rgba(255, 255, 255, 0.05)' }
+                },
+                x: {
+                    ticks: { color: '#888888' },
+                    grid: { color: 'rgba(255, 255, 255, 0.05)' }
+                }
+            }
+        }
+    });
+}
+
+function displaySessionsTable(sessions) {
+    const tbody = document.getElementById('sessions-body');
+    if (!tbody) return;
+    
+    if (!sessions || sessions.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="4" class="text-center text-muted">Aucune session</td></tr>';
+        return;
+    }
+    
+    tbody.innerHTML = sessions.map(s => `
+        <tr>
+            <td>${new Date(s.debut).toLocaleString('fr-FR')}</td>
+            <td>${s.plateforme}</td>
+            <td>${s.duree} min</td>
+            <td>
+                <span class="badge bg-${s.a_termine ? 'success' : 'warning'}">
+                    ${s.a_termine ? 'Terminée' : 'En cours'}
+                </span>
+            </td>
+        </tr>
+    `).join('');
+}
+// ============ PAGE DÉFIS ============
+
+async function loadChallengesPage() {
+    try {
+        const token = localStorage.getItem('token');
+        
+        // Défi quotidien
+        const dailyResponse = await fetch(`${API_URL}/stats/challenge/daily`, {
+            headers: { 'Authorization': `Bearer ${token}` }
+        });
+        
+        if (dailyResponse.ok) {
+            const daily = await dailyResponse.json();
+            document.getElementById('daily-title').textContent = daily.titre || 'Défi du jour';
+            document.getElementById('daily-desc').textContent = daily.description || '';
+            document.getElementById('daily-points').textContent = `+${daily.points || 10} points`;
+        }
+        
+        // Défi hebdomadaire
+        const weeklyResponse = await fetch(`${API_URL}/stats/challenge/weekly`, {
+            headers: { 'Authorization': `Bearer ${token}` }
+        });
+        
+        if (weeklyResponse.ok) {
+            const weekly = await weeklyResponse.json();
+            document.getElementById('weekly-title').textContent = weekly.titre || 'Défi hebdomadaire';
+            document.getElementById('weekly-desc').textContent = weekly.description || '';
+            document.getElementById('weekly-points').textContent = `+${weekly.points || 0} points`;
+        }
+        
+        // Points totaux
+        const globalResponse = await fetch(`${API_URL}/stats/global`, {
+            headers: { 'Authorization': `Bearer ${token}` }
+        });
+        
+        if (globalResponse.ok) {
+            const globalData = await globalResponse.json();
+            document.getElementById('challenges-total-points').textContent = globalData.points_totaux || 0;
+        }
+        
+    } catch (error) {
+        console.error('Erreur chargement page défis:', error);
+    }
+}
+
+// ============ MOT DE PASSE ET SUPPRESSION DE COMPTE ============
+
+function setupPasswordForm() {
+    const form = document.getElementById('password-form');
+    if (!form) return;
+    
+    form.addEventListener('submit', async function(e) {
+        e.preventDefault();
+        
+        const oldPassword = document.getElementById('old-password').value;
+        const newPassword = document.getElementById('new-password').value;
+        const confirmPassword = document.getElementById('confirm-password').value;
+        const token = localStorage.getItem('token');
+        
+        if (newPassword !== confirmPassword) {
+            showToast('Les nouveaux mots de passe ne correspondent pas', 'danger');
+            return;
+        }
+        
+        try {
+            const response = await fetch(`${API_URL}/auth/me/password`, {
+                method: 'PUT',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': `Bearer ${token}`
+                },
+                body: JSON.stringify({
+                    ancien_mot_de_passe: oldPassword,
+                    nouveau_mot_de_passe: newPassword
+                })
+            });
+            
+            const data = await response.json();
+            
+            if (response.ok) {
+                showToast('Mot de passe changé avec succès !', 'success');
+                form.reset();
+            } else {
+                showToast(data.error || 'Erreur lors du changement', 'danger');
+            }
+            
+        } catch (error) {
+            console.error('Erreur:', error);
+            showToast('Erreur de connexion au serveur', 'danger');
+        }
+    });
+}
+
+function setupDeleteAccount() {
+    const deleteBtn = document.getElementById('delete-account-btn');
+    if (!deleteBtn) return;
+    
+    deleteBtn.addEventListener('click', async function() {
+        const confirmed = confirm('Êtes-vous sûr de vouloir supprimer définitivement votre compte ? Cette action est irréversible.');
+        if (!confirmed) return;
+        
+        const token = localStorage.getItem('token');
+        
+        try {
+            const response = await fetch(`${API_URL}/auth/me`, {
+                method: 'DELETE',
+                headers: { 'Authorization': `Bearer ${token}` }
+            });
+            
+            if (response.ok) {
+                localStorage.removeItem('token');
+                alert('Votre compte a été supprimé.');
+                window.location.href = '/dashboard/index.html';
+            } else {
+                showToast('Erreur lors de la suppression', 'danger');
+            }
+            
+        } catch (error) {
+            console.error('Erreur:', error);
+            showToast('Erreur de connexion au serveur', 'danger');
+        }
+    });
+}
 
 // ============ NAVIGATION ============
 
@@ -380,21 +638,35 @@ function setupNavigation() {
     navLinks.forEach(link => {
         link.addEventListener('click', function(e) {
             e.preventDefault();
-            
             const page = this.dataset.page;
-            
-            // Mettre à jour les liens
             navLinks.forEach(l => l.classList.remove('active'));
             this.classList.add('active');
-            
-            // Afficher la page
             Object.keys(pages).forEach(key => {
                 if (pages[key]) {
                     pages[key].style.display = key === page ? 'block' : 'none';
                 }
             });
+            
+            if (page === 'stats') {
+                loadStatsPage();
+            }
+            if (page === 'challenges') {
+                loadChallengesPage();
+            }
         });
     });
+
+    const logoutBtn = document.getElementById('logout-btn');
+    if (logoutBtn) {
+        logoutBtn.addEventListener('click', function() {
+            if (typeof removeToken === 'function') {
+                removeToken();
+            } else {
+                localStorage.removeItem('token');
+            }
+            window.location.href = '/dashboard/index.html';
+        });
+    }
 }
 
 // ============ FORMULAIRE DE PROFIL ============
@@ -422,8 +694,6 @@ function setupProfileForm() {
             if (response.ok) {
                 const data = await response.json();
                 displayProfile(data.user);
-                
-                // Notification
                 showToast('Profil mis à jour avec succès !', 'success');
             } else {
                 showToast('Erreur lors de la mise à jour', 'danger');
@@ -476,8 +746,8 @@ function showToast(message, type = 'info') {
 setInterval(() => {
     if (document.getElementById('page-dashboard')?.style.display !== 'none') {
         loadDashboard();
-        loadCharts();
         loadAdvice();
         loadChallenge();
+        // loadCharts() retiré — les graphiques ne se rechargent pas automatiquement
     }
 }, 30000);

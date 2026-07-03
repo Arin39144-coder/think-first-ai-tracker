@@ -18,7 +18,7 @@ body {
 
 /* Navigation */
 .navbar {
-    background: #0d0d1a !important;
+    background: #0d0d1a ;
     border-bottom: 1px solid #2d2d44;
 }
 
@@ -33,12 +33,12 @@ body {
 }
 
 .nav-link {
-    color: var(--text-muted) !important;
+    color: var(--text-muted) ;
     transition: all 0.3s ease;
 }
 
 .nav-link:hover, .nav-link.active {
-    color: var(--text-color) !important;
+    color: var(--text-color) ;
 }
 
 .nav-link i {
@@ -330,7 +330,28 @@ body {
         transform: translateY(0);
     }
 }
+#page-profile .profile-avatar {
+    font-size: 50px !important;
+    margin-bottom: 8px;
+}
+
+#page-profile .card-body {
+    padding: 15px;
+}
+
+#page-profile h4 {
+    font-size: 18px;
+    margin-bottom: 4px;
+}
 
 .page-content {
     animation: fadeIn 0.3s ease;
+}
+#weekly-chart, #platform-chart {
+    max-height: 300px ;
+    height: 300px ;
+}
+#stats-evolution-chart {
+    max-height: 300px ;
+    height: 300px ;
 }

@@ -1,26 +1,22 @@
 const fs = require('fs');
 const path = require('path');
-const { execSync } = require('child_process');
 
-const filesToAdd = [
-    'manifest.json',
-    'background.js',
-    'popup/popup.html',
-    'popup/popup.css',
-    'popup/popup.js',
-    'content/content.js',
-    'content/blocker.css',
-    'icons'
-].filter(f => fs.existsSync(path.join(__dirname, f)));
+const browser = process.argv[2] || 'chrome';
+const outputDir = `dist/${browser}`;
 
-const fileList = filesToAdd.join(' ');
+fs.mkdirSync(outputDir, { recursive: true });
 
-try {
-    execSync(`powershell Compress-Archive -Force -Path ${filesToAdd.map(f => `"${f}"`).join(',')} -DestinationPath think-first-ai-tracker.zip`, {
-        cwd: __dirname,
-        stdio: 'inherit'
-    });
-    console.log('Extension empaquetée: think-first-ai-tracker.zip');
-} catch (e) {
-    console.error('Erreur:', e.message);
-}
+// Copier les fichiers partagés
+['background.js', 'popup', 'content', 'icons'].forEach(file => {
+    const src = path.join('shared', file);
+    const dest = path.join(outputDir, file);
+    fs.cpSync(src, dest, { recursive: true });
+});
+
+// Copier le manifest spécifique au navigateur
+fs.copyFileSync(
+    path.join(browser, 'manifest.json'),
+    path.join(outputDir, 'manifest.json')
+);
+
+console.log(`Build ${browser} terminé dans ${outputDir}/`);

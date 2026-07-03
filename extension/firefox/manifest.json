@@ -1,0 +1,53 @@
+{
+  "manifest_version": 2,
+  "name": "Think First AI Tracker",
+  "version": "1.0.0",
+  "description": "Sensibilisation à l'utilisation responsable de l'IA",
+  "permissions": [
+    "storage",
+    "tabs",
+    "webNavigation",
+    "activeTab",
+    "notifications",
+    "<all_urls>"
+  ],
+  "background": {
+    "scripts": ["background.js"],
+    "persistent": false
+  },
+  "browser_action": {
+    "default_popup": "popup/popup.html",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "48": "icons/icon48.png",
+      "128": "icons/icon128.png"
+    }
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://chat.openai.com/*",
+        "https://chatgpt.com/*",
+        "https://gemini.google.com/*",
+        "https://claude.ai/*",
+        "https://copilot.microsoft.com/*",
+        "http://localhost:5000/*",
+        "https://*.deepseek.com/*",
+        "https://*.perplexity.ai/*"
+      ],
+      "js": ["content/content.js"],
+      "css": ["content/blocker.css"]
+    }
+  ],
+  "icons": {
+    "16": "icons/icon16.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "thinkfirst-ai-tracker@arinala.mg",
+      "strict_min_version": "58.0"
+    }
+  }
+}

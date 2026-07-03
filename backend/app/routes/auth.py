@@ -136,3 +136,18 @@ def change_password():
     db.session.commit()
     
     return jsonify({'message': 'Mot de passe mis à jour avec succès'})
+# Ajouter à la fin du fichier auth.py
+
+@auth_bp.route('/me', methods=['DELETE'])
+@jwt_required()
+def delete_account():
+    user_id = int(get_jwt_identity())
+    user = Utilisateur.query.get(user_id)
+    
+    if not user:
+        return jsonify({'error': 'Utilisateur non trouvé'}), 404
+    
+    db.session.delete(user)
+    db.session.commit()
+    
+    return jsonify({'message': 'Compte supprimé avec succès'})

@@ -8,9 +8,12 @@ COLLATE utf8mb4_unicode_ci;
 
 USE think_first_ai;
 
--- Table Utilisateur
-CREATE TABLE utilisateurs (
-    id INT PRIMARY KEY AUTO_INCREMENT,
+
+-- database/schema.sql
+USE think_first_ai;
+
+CREATE TABLE IF NOT EXISTS utilisateurs (
+    id INT AUTO_INCREMENT PRIMARY KEY,
     nom VARCHAR(100) NOT NULL,
     email VARCHAR(255) UNIQUE NOT NULL,
     mot_de_passe VARCHAR(255) NOT NULL,
@@ -18,12 +21,13 @@ CREATE TABLE utilisateurs (
     niveau VARCHAR(50) DEFAULT 'débutant',
     points INT DEFAULT 0,
     derniere_connexion DATETIME,
-    est_admin BOOLEAN DEFAULT FALSE
-);
+    est_admin BOOLEAN DEFAULT FALSE,
+    est_actif BOOLEAN DEFAULT TRUE,
+    preferences TEXT DEFAULT '{}'
+) CHARACTER SET utf8mb4;
 
--- Table Session_IA
-CREATE TABLE sessions_ia (
-    id INT PRIMARY KEY AUTO_INCREMENT,
+CREATE TABLE IF NOT EXISTS sessions_ia (
+    id INT AUTO_INCREMENT PRIMARY KEY,
     utilisateur_id INT NOT NULL,
     plateforme VARCHAR(100) NOT NULL,
     debut DATETIME NOT NULL,
@@ -31,72 +35,82 @@ CREATE TABLE sessions_ia (
     duree INT DEFAULT 0,
     temps_bloque INT DEFAULT 0,
     a_termine BOOLEAN DEFAULT FALSE,
-    FOREIGN KEY (utilisateur_id) REFERENCES utilisateurs(id) ON DELETE CASCADE,
-    INDEX idx_user_date (utilisateur_id, debut)
-);
+    temps_reflexion_choisi INT DEFAULT 0,
+    FOREIGN KEY (utilisateur_id) REFERENCES utilisateurs(id) ON DELETE CASCADE
+) CHARACTER SET utf8mb4;
 
--- Table Questionnaire
-CREATE TABLE questionnaires (
-    id INT PRIMARY KEY AUTO_INCREMENT,
+CREATE TABLE IF NOT EXISTS questionnaires (
+    id INT AUTO_INCREMENT PRIMARY KEY,
     utilisateur_id INT NOT NULL,
     session_id INT,
     probleme TEXT,
     tentative TEXT,
     temps_reflexion INT,
     solution_envisagee TEXT,
+    a_trouve_solution BOOLEAN DEFAULT FALSE,
     date_reponse DATETIME DEFAULT CURRENT_TIMESTAMP,
     FOREIGN KEY (utilisateur_id) REFERENCES utilisateurs(id) ON DELETE CASCADE,
-    FOREIGN KEY (session_id) REFERENCES sessions_ia(id) ON DELETE SET NULL
-);
+    FOREIGN KEY (session_id) REFERENCES sessions_ia(id) ON DELETE CASCADE
+) CHARACTER SET utf8mb4;
 
--- Table Scores
-CREATE TABLE scores (
-    id INT PRIMARY KEY AUTO_INCREMENT,
+CREATE TABLE IF NOT EXISTS scores (
+    id INT AUTO_INCREMENT PRIMARY KEY,
     utilisateur_id INT NOT NULL,
     score_dependance FLOAT DEFAULT 0,
     niveau VARCHAR(20),
     date_calcul DATE NOT NULL,
     details TEXT,
-    FOREIGN KEY (utilisateur_id) REFERENCES utilisateurs(id) ON DELETE CASCADE,
-    INDEX idx_user_date (utilisateur_id, date_calcul)
-);
+    periode VARCHAR(20) DEFAULT 'quotidien',
+    FOREIGN KEY (utilisateur_id) REFERENCES utilisateurs(id) ON DELETE CASCADE
+) CHARACTER SET utf8mb4;
 
--- Table Défis
-CREATE TABLE defis (
-    id INT PRIMARY KEY AUTO_INCREMENT,
+CREATE TABLE IF NOT EXISTS defis (
+    id INT AUTO_INCREMENT PRIMARY KEY,
     titre VARCHAR(255) NOT NULL,
     description TEXT,
     type VARCHAR(50) DEFAULT 'quotidien',
     points INT DEFAULT 10,
     categorie VARCHAR(50),
     date_creation DATETIME DEFAULT CURRENT_TIMESTAMP,
-    actif BOOLEAN DEFAULT TRUE
-);
+    actif BOOLEAN DEFAULT TRUE,
+    difficulte INT DEFAULT 1,
+    instructions TEXT
+) CHARACTER SET utf8mb4;
 
--- Table Progression Défis
-CREATE TABLE progression_defis (
-    id INT PRIMARY KEY AUTO_INCREMENT,
+CREATE TABLE IF NOT EXISTS progression_defis (
+    id INT AUTO_INCREMENT PRIMARY KEY,
     utilisateur_id INT NOT NULL,
     defi_id INT NOT NULL,
     termine BOOLEAN DEFAULT FALSE,
     date_completion DATETIME,
     date_attribution DATETIME DEFAULT CURRENT_TIMESTAMP,
+    notes TEXT,
     FOREIGN KEY (utilisateur_id) REFERENCES utilisateurs(id) ON DELETE CASCADE,
-    FOREIGN KEY (defi_id) REFERENCES defis(id) ON DELETE CASCADE,
-    UNIQUE KEY unique_user_defi (utilisateur_id, defi_id)
-);
+    FOREIGN KEY (defi_id) REFERENCES defis(id) ON DELETE CASCADE
+) CHARACTER SET utf8mb4;
 
--- Table Notifications
-CREATE TABLE notifications (
-    id INT PRIMARY KEY AUTO_INCREMENT,
+CREATE TABLE IF NOT EXISTS notifications (
+    id INT AUTO_INCREMENT PRIMARY KEY,
     utilisateur_id INT NOT NULL,
     titre VARCHAR(255) NOT NULL,
     message TEXT,
     type VARCHAR(50),
     lue BOOLEAN DEFAULT FALSE,
     date_creation DATETIME DEFAULT CURRENT_TIMESTAMP,
+    lien VARCHAR(255),
     FOREIGN KEY (utilisateur_id) REFERENCES utilisateurs(id) ON DELETE CASCADE
-);
+) CHARACTER SET utf8mb4;
+
+CREATE TABLE IF NOT EXISTS logs_activite (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    utilisateur_id INT NOT NULL,
+    action VARCHAR(100) NOT NULL,
+    details TEXT,
+    ip VARCHAR(45),
+    user_agent TEXT,
+    date_creation DATETIME DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (utilisateur_id) REFERENCES utilisateurs(id) ON DELETE CASCADE
+) CHARACTER SET utf8mb4;
 
 -- Index pour améliorer les performances
 CREATE INDEX idx_sessions_utilisateur ON sessions_ia(utilisateur_id);

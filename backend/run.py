@@ -1,21 +1,29 @@
 import os
 import sys
 from flask.cli import with_appcontext
+from flask import send_from_directory
 
 sys.path.append(os.path.dirname(os.path.abspath(__file__)))
 
 from app import create_app, db
 from app.models import Utilisateur, SessionIA, Questionnaire, Score, Defi, ProgressionDefi, Notification
 
-# Créer l'application (Migrate est déjà initialisé dedans)
+# Créer l'application
 app = create_app()
+
+# ← Route dashboard ici, AVANT if __name__
+@app.route('/dashboard/')
+@app.route('/dashboard/<path:filename>')
+def dashboard(filename='index.html'):
+    dashboard_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'dashboard')
+    return send_from_directory(dashboard_path, filename)
 
 @app.cli.command("init-db")
 @with_appcontext
 def init_db():
     """Initialiser la base de données avec les tables et données de test"""
     db.create_all()
-    print("✅ Tables créées avec succès")
+    print("Tables créées avec succès")
     
     if Defi.query.count() == 0:
         defis = [
@@ -57,22 +65,19 @@ def init_db():
         ]
         db.session.add_all(defis)
         db.session.commit()
-        print("✅ Défis de test créés")
+        print("Défis de test créés")
     
-    print("🎉 Base de données initialisée avec succès !")
+    print("Base de données initialisée avec succès !")
 
 if __name__ == '__main__':
     port = int(os.environ.get('PORT', 5000))
     debug = os.environ.get('DEBUG', 'True') == 'True'
     
-    print(f"🚀 Lancement de l'application sur http://localhost:{port}")
-    print(f"🔧 Mode DEBUG: {debug}")
-    print("📝 Commandes disponibles:")
+    print(f"Lancement de l'application sur http://localhost:{port}")
+    print(f"Mode DEBUG: {debug}")
+    print("Commandes disponibles:")
     print("   flask init-db  - Initialiser la base de données")
-    from flask import send_from_directory
-    @app.route('/dashboard/<path:filename>')
-    def dashboard(filename):
-        return send_from_directory('../dashboard', filename)
+    
     app.run(
         host='0.0.0.0',
         port=port,

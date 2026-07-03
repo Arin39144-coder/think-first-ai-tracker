@@ -40,11 +40,11 @@
         "https://chatgpt.com/*",
         "https://gemini.google.com/*",
         "https://claude.ai/*",
-        "https://copilot.microsoft.com/*"
+        "https://copilot.microsoft.com/*",
+        "https://*.deepseek.com/*",
+        "https://*.perplexity.ai/*"
       ],
-      "js": ["content/content.js"],
-      "css": ["content/blocker.css"],
-      "run_at": "document_start"
+      "css": ["content/blocker.css"]
     }
   ],
   "web_accessible_resources": [

@@ -4,20 +4,51 @@
 
 const API_URL = 'http://localhost:5000/api';
 
-// ============ CONFIGURATION ============
 const isAuthPage = window.location.pathname.includes('index') || 
                    window.location.pathname.includes('register') ||
                    window.location.pathname === '/' ||
                    window.location.pathname.endsWith('/dashboard/');
 
-// ============ FONCTIONS ============
+// ============ TOKEN + SYNCHRONISATION EXTENSION ============
 
 function setToken(token) {
     localStorage.setItem('token', token);
+    syncTokenToExtension(token);
 }
 
 function getToken() {
     return localStorage.getItem('token');
+}
+
+function syncTokenToExtension(token) {
+    try {
+        if (typeof chrome !== 'undefined' && chrome.runtime && chrome.runtime.sendMessage) {
+            chrome.runtime.sendMessage({
+                type: 'tokenUpdated',
+                token: token
+            }, () => {
+                if (chrome.runtime.lastError) {
+                    console.log('Extension non disponible ou non installée');
+                }
+            });
+        }
+    } catch (e) {
+        // Environnement non Chrome ou extension absente
+    }
+}
+
+function removeToken() {
+    localStorage.removeItem('token');
+    
+    try {
+        if (typeof chrome !== 'undefined' && chrome.runtime && chrome.runtime.sendMessage) {
+            chrome.runtime.sendMessage({ type: 'tokenRemoved' }, () => {
+                if (chrome.runtime.lastError) {
+                    console.log('Extension non disponible');
+                }
+            });
+        }
+    } catch (e) {}
 }
 
 async function checkAuth() {
@@ -38,9 +69,9 @@ async function checkAuth() {
             const user = await response.json();
             return user;
         } else {
-            localStorage.removeItem('token');
+            removeToken();
             if (!isAuthPage) {
-                window.location.href = '/dashboard/index.html';  // ← corrigé
+                window.location.href = '/dashboard/index.html';
             }
             return false;
         }
@@ -68,14 +99,14 @@ document.addEventListener('DOMContentLoaded', function() {
                 const response = await fetch(`${API_URL}/auth/login`, {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ email, password })
+                    body: JSON.stringify({ email, mot_de_passe: password })
                 });
                 
                 const data = await response.json();
                 
                 if (response.ok) {
                     setToken(data.access_token);
-                    window.location.href = '/dashboard/dashboard.html';  // ← corrigé
+                    window.location.href = '/dashboard/dashboard.html';
                 } else {
                     errorDiv.textContent = data.error || 'Erreur de connexion';
                     errorDiv.style.display = 'block';
@@ -130,7 +161,7 @@ document.addEventListener('DOMContentLoaded', function() {
                     errorDiv.style.display = 'none';
                     
                     setTimeout(() => {
-                        window.location.href = '/dashboard/index.html';  // ← corrigé
+                        window.location.href = '/dashboard/index.html';
                     }, 2000);
                 } else {
                     errorDiv.textContent = data.error || 'Erreur d\'inscription';
@@ -150,7 +181,7 @@ document.addEventListener('DOMContentLoaded', function() {
     const goToLogin = document.getElementById('go-to-login');
     if (goToLogin) {
         goToLogin.addEventListener('click', () => {
-            window.location.href = '/dashboard/index.html';  // ← corrigé
+            window.location.href = '/dashboard/index.html';
         });
     }
     
@@ -158,7 +189,7 @@ document.addEventListener('DOMContentLoaded', function() {
     const goToRegister = document.getElementById('go-to-register');
     if (goToRegister) {
         goToRegister.addEventListener('click', () => {
-            window.location.href = '/dashboard/register.html';  // ← corrigé
+            window.location.href = '/dashboard/register.html';
         });
     }
     
@@ -194,8 +225,8 @@ document.addEventListener('DOMContentLoaded', function() {
     const logoutBtn = document.getElementById('logout-btn');
     if (logoutBtn) {
         logoutBtn.addEventListener('click', function() {
-            localStorage.removeItem('token');
-            window.location.href = '/dashboard/index.html';  // ← corrigé
+            removeToken();
+            window.location.href = '/dashboard/index.html';
         });
     }
 });

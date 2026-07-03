@@ -169,51 +169,207 @@
             </div>
         </div>
 
-        <!-- Page Statistiques (à implémenter) -->
+        <!-- Page Statistiques -->
         <div id="page-stats" class="page-content" style="display: none;">
+            <h2 class="mb-4"><i class="fas fa-chart-bar text-primary"></i> Statistiques détaillées</h2>
+
+            <!-- Filtres -->
+            <div class="card dashboard-card mb-4">
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <label class="form-label">Période</label>
+                            <select id="period-select" class="form-select">
+                                <option value="daily">Aujourd'hui</option>
+                                <option value="weekly" selected>Cette semaine</option>
+                                <option value="monthly">Ce mois</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6 d-flex align-items-end">
+                            <button id="refresh-stats" class="btn btn-primary w-100">
+                                <i class="fas fa-sync-alt"></i> Actualiser
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Statistiques globales -->
+            <div class="row mb-4">
+                <div class="col-md-3">
+                    <div class="card dashboard-card">
+                        <div class="card-body text-center">
+                            <h6 class="text-muted">Total sessions</h6>
+                            <h3 id="stats-total-sessions">0</h3>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="card dashboard-card">
+                        <div class="card-body text-center">
+                            <h6 class="text-muted">Temps total</h6>
+                            <h3 id="stats-total-time">0min</h3>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="card dashboard-card">
+                        <div class="card-body text-center">
+                            <h6 class="text-muted">Moyenne par session</h6>
+                            <h3 id="stats-avg-time">0min</h3>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="card dashboard-card">
+                        <div class="card-body text-center">
+                            <h6 class="text-muted">Plateformes utilisées</h6>
+                            <h3 id="stats-platforms-count">0</h3>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Graphique évolution -->
             <div class="row">
-                <div class="col-12">
+                <div class="col-md-12">
                     <div class="card dashboard-card">
                         <div class="card-body">
-                            <h5>Statistiques détaillées</h5>
-                            <p class="text-muted">Page en construction...</p>
+                            <h5><i class="fas fa-chart-line text-success"></i> Évolution des sessions</h5>
+                            <canvas id="stats-evolution-chart" height="250"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Liste des sessions -->
+            <div class="row mt-4">
+                <div class="col-md-12">
+                    <div class="card dashboard-card">
+                        <div class="card-body">
+                            <h5><i class="fas fa-list text-secondary"></i> Historique récent</h5>
+                            <div class="table-responsive">
+                                <table class="table" id="sessions-table">
+                                    <thead>
+                                        <tr>
+                                            <th>Date</th>
+                                            <th>Plateforme</th>
+                                            <th>Durée</th>
+                                            <th>Statut</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="sessions-body">
+                                        <tr>
+                                            <td colspan="4" class="text-center text-muted">Chargement...</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
                         </div>
                     </div>
                 </div>
             </div>
         </div>
 
-        <!-- Page Défis (à implémenter) -->
+        <!-- Page Défis -->
+        
         <div id="page-challenges" class="page-content" style="display: none;">
             <div class="row">
-                <div class="col-12">
-                    <div class="card dashboard-card">
+                <div class="col-md-8">
+                    <h2><i class="fas fa-trophy text-warning"></i> Défis</h2>
+                    <p class="text-muted">Relevez des défis pour développer votre autonomie</p>
+                </div>
+                <div class="col-md-4 text-end">
+                    <div class="card dashboard-card d-inline-block">
                         <div class="card-body">
-                            <h5>Défis</h5>
-                            <p class="text-muted">Page en construction...</p>
+                            <span class="text-muted">Points totaux :</span>
+                            <span class="h5 ms-2" id="challenges-total-points">0</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Défi du jour -->
+            <div class="card dashboard-card mb-4">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center flex-wrap">
+                        <div>
+                            <span class="badge bg-warning text-dark">DÉFI DU JOUR</span>
+                            <h4 class="mt-2" id="daily-title">Réflexion avant IA</h4>
+                            <p id="daily-desc">Prenez 5 minutes de réflexion avant d'utiliser une IA</p>
+                            <span class="badge bg-success" id="daily-points">+10 points</span>
+                        </div>
+                        <button id="daily-complete" class="btn btn-success btn-lg">
+                            <i class="fas fa-check"></i> Terminer
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Défi hebdomadaire -->
+            <h4 class="mt-4"><i class="fas fa-calendar-week"></i> Défi hebdomadaire</h4>
+            <div class="card dashboard-card mb-4">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 id="weekly-title">Chargement...</h6>
+                            <p class="text-muted small" id="weekly-desc"></p>
+                            <span class="badge bg-primary" id="weekly-points">+0 points</span>
                         </div>
                     </div>
                 </div>
             </div>
         </div>
 
-        <!-- Page Profil (à implémenter) -->
+        <!-- Page Profil -->
         <div id="page-profile" class="page-content" style="display: none;">
             <div class="row">
                 <div class="col-md-4">
                     <div class="card dashboard-card">
                         <div class="card-body text-center">
-                            <div class="profile-avatar">👤</div>
-                            <h5 id="profile-name">Utilisateur</h5>
+                            <div class="profile-avatar" style="font-size: 50px;">👤</div>
+                            <h4 id="profile-name">Utilisateur</h4>
                             <p class="text-muted" id="profile-email">email@example.com</p>
                             <span class="badge bg-secondary" id="profile-level">Niveau: Débutant</span>
                         </div>
                     </div>
+
+                    <!-- Mot de passe -->
+                    <div class="card dashboard-card mt-3">
+                        <div class="card-body">
+                            <h6><i class="fas fa-key"></i> Changer le mot de passe</h6>
+                            <form id="password-form">
+                                <div class="mb-2">
+                                    <input type="password" class="form-control form-control-sm" id="old-password" placeholder="Ancien mot de passe" required>
+                                </div>
+                                <div class="mb-2">
+                                    <input type="password" class="form-control form-control-sm" id="new-password" placeholder="Nouveau mot de passe" required minlength="6">
+                                </div>
+                                <div class="mb-2">
+                                    <input type="password" class="form-control form-control-sm" id="confirm-password" placeholder="Confirmer" required>
+                                </div>
+                                <button type="submit" class="btn btn-warning btn-sm w-100">
+                                    <i class="fas fa-key"></i> Changer
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+
+                    <!-- Suppression -->
+                    <div class="card dashboard-card mt-3 border-danger">
+                        <div class="card-body">
+                            <h6 class="text-danger"><i class="fas fa-exclamation-triangle"></i> Zone dangereuse</h6>
+                            <button id="delete-account-btn" class="btn btn-danger btn-sm w-100">
+                                <i class="fas fa-trash"></i> Supprimer mon compte
+                            </button>
+                        </div>
+                    </div>
                 </div>
+
                 <div class="col-md-8">
                     <div class="card dashboard-card">
                         <div class="card-body">
-                            <h5>Informations personnelles</h5>
+                            <h5><i class="fas fa-edit"></i> Modifier le profil</h5>
                             <form id="profile-form">
                                 <div class="mb-3">
                                     <label class="form-label">Nom</label>
@@ -240,6 +396,7 @@
     </div>
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="js/auth.js"></script>
     <script src="js/dashboard.js"></script>
 </body>
 </html>

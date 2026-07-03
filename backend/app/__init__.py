@@ -6,6 +6,7 @@ from flask_jwt_extended import JWTManager
 from flask_migrate import Migrate
 import os
 
+
 # Instance unique de db
 db = SQLAlchemy()
 
