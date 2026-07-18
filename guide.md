@@ -286,15 +286,6 @@ Pour nettoyer les comptes de test :
 ```bash
 mysql -u tracker -p1234 think_first_ai < database/cleanup.sql
 ```
-
----
-
-## Problèmes connus / limitations
-
-- L'extension et le dashboard ne partagent **pas** automatiquement le token de connexion (deux systèmes de stockage séparés : `chrome.storage.local` vs `localStorage`). Se connecter sur le dashboard ne connecte pas l'extension — il faut injecter le token manuellement (voir section tests ci-dessus).
-- Le bouton "Terminer" du défi quotidien sur le dashboard n'a pas encore de route backend associée — affichage seul pour l'instant.
-- `extension/utils/api.js` et `constants.js` existent dans certaines versions du projet mais ne sont pas utilisés (la logique est directement dans `background.js` et `popup.js`).
-
 ---
 
 ## Documentation API
