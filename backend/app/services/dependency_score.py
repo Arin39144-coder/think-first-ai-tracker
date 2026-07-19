@@ -39,12 +39,14 @@ class DependencyScoreCalculator:
         score_reflexion = cls._calculate_reflexion(sessions, questionnaires)
         score_regularite = cls._calculate_regularite(sessions)
         
+        # Correction : les scores sont déjà sur 0-100, on fait juste une moyenne pondérée
         score_total = (
             score_frequence * cls.WEIGHTS['frequence'] +
             score_duree * cls.WEIGHTS['duree'] +
             score_reflexion * cls.WEIGHTS['reflexion'] +
             score_regularite * cls.WEIGHTS['regularite']
-        ) * 100 / sum(cls.WEIGHTS.values())
+        )
+        # Pas besoin de re-multiplier par 100/somme puisque la somme des poids = 1
         
         score_total = round(score_total, 2)
         niveau = cls._get_level(score_total)
