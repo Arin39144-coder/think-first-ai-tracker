@@ -310,22 +310,6 @@ Voir [`docs/API.md`](docs/API.md) pour la liste complète des endpoints, leurs p
 
 Le bouton "Terminer" du défi quotidien sur le dashboard n'a pas de route backend associée (affichage seul)
 
-
-# 2
-
-dependency_score.py
-
-score_total = (
-score_frequence _ cls.WEIGHTS['frequence'] +
-score_duree _ cls.WEIGHTS['duree'] +
-score_reflexion _ cls.WEIGHTS['reflexion'] +
-score_regularite _ cls.WEIGHTS['regularite']
-) \* 100 / sum(cls.WEIGHTS.values())
-Le problème : chaque composante (score_frequence, score_duree, etc.) retourne déjà une valeur sur une échelle de 0-100. En les multipliant par leur poids (ex: 0.40) puis en re-multipliant par 100 / somme_des_poids (qui vaut 100 puisque la somme des poids = 1), le résultat est sur-amplifié.
-Avec 6 sessions de durée moyenne élevée et peu de questionnaires (mauvaise réflexion), chaque composante peut approcher 90-100, ce qui donne un score final qui explose largement au-dessus de 100 — d'où ton "3400 points / Critique".
-
-Le score de dépendance peut dépasser 100 dans certains cas extrêmes (bug de normalisation mineur dans \_calculate_frequence, jamais corrigé, sans impact bloquant)
-
 # 3
 
 CSS
